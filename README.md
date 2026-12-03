@@ -1,50 +1,72 @@
-# 📚 COE528 Bookstore Management System
+# Bookstore Management System
 
-This project is a Java-based Bookstore Management System developed for the final lab of the COE528 course. It provides an interactive UI for managing customers, books, and purchases, showcasing object-oriented design and Java Swing GUI programming.
+A JavaFX desktop app for a small bookstore, built as the final project for COE 528 (Object-Oriented Engineering Analysis and Design) at Toronto Metropolitan University. An owner manages books and customer accounts; customers buy books, earn loyalty points, and spend them on discounts.
 
-## 🧰 Tech Stack
+<p align="center">
+  <img src="docs/screenshots/06-customer-store.png" width="600" alt="Customer store screen with points and status">
+</p>
 
-- Java 19+ (JDK 19 or 23 recommended)
-- JavaFX
-- Maven (build tool)
+## Features
 
-## 📁 Features
+- **Login for two roles.** The owner (`admin`) and customers sign in on the same screen and land on different menus.
+- **Owner tools.** Add books with a price, and register new customer accounts.
+- **Shopping.** Customers see every book with its price and can buy it normally or with points.
+- **Loyalty points.** Every $1 spent earns 10 points. With **Buy with Points**, every 100 points takes $1 off, and the rest of the price is paid normally (and still earns points).
+- **Status tiers.** Customers are **Silver** below 1,000 points and **Gold** from 1,000 points up.
 
-- Add, remove, and manage books
-- Register and manage customer accounts
-- Purchase books via a GUI interface
-- Basic inventory and user role handling
+## Design: the State pattern
 
-## 📂 Project Structure
+Each screen is a state object, and one context object switches between them:
 
+| Class | Role |
+| --- | --- |
+| `ScreenState` | Interface every screen implements (`display()`) |
+| `ScreenContext` | Holds the window and the store data; `setState()` swaps the current screen |
+| `LoginState` | Checks credentials and routes to the owner or customer menu |
+| `OwnerStartState`, `OwnerBooksState`, `OwnerCustomersState` | Owner menu, add book, add customer |
+| `CustomerStartState`, `CustomerCostState` | Store with buy buttons, purchase receipt |
+| `BookStore`, `Book`, `Customer` | Model: inventory, accounts, points and status |
+
+Adding a screen means adding one class that implements `ScreenState`; the other screens don't change.
+
+## Screenshots
+
+| Login | Owner menu | Add a book |
+| --- | --- | --- |
+| <img src="docs/screenshots/01-login.png" width="260" alt="Login screen"> | <img src="docs/screenshots/02-owner-menu.png" width="260" alt="Owner menu"> | <img src="docs/screenshots/03-owner-add-book.png" width="260" alt="Owner add book screen"> |
+
+| Purchase receipt | Buy with points |
+| --- | --- |
+| <img src="docs/screenshots/05-purchase-receipt.png" width="380" alt="Receipt after a normal purchase"> | <img src="docs/screenshots/07-buy-with-points.png" width="380" alt="Receipt after buying with points"> |
+
+## Run it
+
+Requires JDK 21 or newer. The Maven wrapper downloads Maven and JavaFX for you.
+
+```sh
+# macOS / Linux
+./mvnw clean javafx:run
+
+# Windows
+mvnw.cmd clean javafx:run
 ```
-COE528_BookStore/
-├── src/                         # Source code (organized by packages)
-│   └── main/java/...            # GUI, models, and logic
-├── pom.xml                      # Maven project descriptor
-├── mvnw / mvnw.cmd              # Maven wrapper scripts
-├── README.md                    # This file
-```
 
-## 🚀 How to Run
+Or open the project in IntelliJ IDEA and run `project528.bookstore.BookStoreApp` through the Maven `javafx:run` goal.
 
-1. **Install JDK 19 or 23** (confirm your version with `java -version`).
-2. **Build the project with Maven**:
+**Demo accounts**
 
-3. **Run the application**:
+| Role | Username | Password |
+| --- | --- | --- |
+| Owner | `admin` | `admin` |
+| Customer | `john` | `john` |
 
+The store starts with three demo books: Java Programming ($50), Design Patterns ($70) and Algorithms ($80).
 
-Alternatively, you can open the project in an IDE like IntelliJ or Eclipse and run the main class from there.
+## Limitations
 
-## 🧪 Notes
-
-- Ensure your Java version is compatible (JDK 19 or JDK 23).
-- The UI is implemented using Java Swing make sure the JavaFX libraries are included
-
-## 👨‍💻 Author
-
-Miikka11212
+- Data lives in memory only, so books, customers and points reset when the app closes.
+- Passwords are stored in plain text and the owner login is fixed. This is a course project, not a production system.
 
 ---
 
-For academic use as part of COE528 course requirements.
+Built by [Miikka11212](https://github.com/Miikka11212) for COE 528.
